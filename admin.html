@@ -47,21 +47,21 @@
       <p class="text-xs text-slate-500">Sign in to edit users, manage login &amp; module permissions, and choose which KP2026 modules are displayed.</p>
       <form id="adminAuthForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Username or Superadmin Email</label>
-          <input id="admUser" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+          <label class="block text-xs font-bold text-slate-600 mb-1" for="admUser">Username or Superadmin Email</label>
+          <input id="admUser" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required autocomplete="username" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-          <input id="admPass" type="password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+          <label class="block text-xs font-bold text-slate-600 mb-1" for="admPass">Password</label>
+          <input id="admPass" type="password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required autocomplete="current-password" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold">Sign In to Admin Console</button>
-        <div id="admErr" class="hidden text-xs font-semibold text-rose-600"></div>
+        <div id="admErr" class="hidden text-xs font-semibold text-rose-600" role="alert"></div>
       </form>
     </section>
 
     <!-- DASHBOARD -->
     <section id="adminDashSection" class="hidden space-y-6">
-      <div id="admToast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+      <div id="admToast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg" role="status"></div>
 
       <!-- KPI Summary -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="admKpiRow"></div>
@@ -99,37 +99,37 @@
           <form id="admUserForm" class="space-y-2.5 text-xs">
             <input type="hidden" id="admEditUserId" />
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Child's Name</label>
+              <label for="admUChildName" class="block font-bold text-slate-600 mb-1">Child's Name</label>
               <input id="admUChildName" type="text" placeholder="e.g. Aina" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Age</label>
+                <label for="admUChildAge" class="block font-bold text-slate-600 mb-1">Age</label>
                 <select id="admUChildAge" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
                   <option value="5">5 yrs</option>
                   <option value="6">6 yrs</option>
                 </select>
               </div>
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Class</label>
+                <label for="admUClass" class="block font-bold text-slate-600 mb-1">Class</label>
                 <input id="admUClass" type="text" placeholder="Class Bunga Raya" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
               </div>
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Parent Name</label>
+              <label for="admUParentName" class="block font-bold text-slate-600 mb-1">Parent Name</label>
               <input id="admUParentName" type="text" placeholder="e.g. Puan Aisyah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Parent Contact</label>
+              <label for="admUParentContact" class="block font-bold text-slate-600 mb-1">Parent Contact</label>
               <input id="admUParentContact" type="text" placeholder="email or phone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block font-bold text-slate-600 mb-1">6-Char Child Code</label>
-                <input id="admUChildCode" type="text" maxlength="6" placeholder="AINA26" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase font-mono" />
+                <label for="admUChildCode" class="block font-bold text-slate-600 mb-1">6-Char Child Code</label>
+                <input id="admUChildCode" type="text" maxlength="6" placeholder="Auto if blank" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm uppercase font-mono" />
               </div>
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Parent Password</label>
+                <label for="admUParentPass" class="block font-bold text-slate-600 mb-1">Parent Password</label>
                 <input id="admUParentPass" type="text" placeholder="Parent@123" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
               </div>
             </div>
@@ -175,16 +175,16 @@
             <input type="hidden" id="admEditId" />
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
-                <label class="block font-bold text-slate-600 mb-1">Module Title</label>
+                <label for="admEditTitle" class="block font-bold text-slate-600 mb-1">Module Title</label>
                 <input id="admEditTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
               </div>
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Icon</label>
+                <label for="admEditIcon" class="block font-bold text-slate-600 mb-1">Icon</label>
                 <input id="admEditIcon" type="text" value="✨" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-center" />
               </div>
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">KP2026 Learning Area</label>
+              <label for="admEditStrand" class="block font-bold text-slate-600 mb-1">KP2026 Learning Area</label>
               <select id="admEditStrand" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
                 <option value="literacy">Language &amp; Literacy (Bahasa dan Literasi)</option>
                 <option value="cognitive">Cognitive (Kognitif)</option>
@@ -195,15 +195,15 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Description</label>
+              <label for="admEditDesc" class="block font-bold text-slate-600 mb-1">Description</label>
               <input id="admEditDesc" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Child Instructions (1 step per line)</label>
+              <label for="admEditChild" class="block font-bold text-slate-600 mb-1">Child Instructions (1 step per line)</label>
               <textarea id="admEditChild" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Parent Instructions (1 step per line)</label>
+              <label for="admEditParent" class="block font-bold text-slate-600 mb-1">Parent Instructions (1 step per line)</label>
               <textarea id="admEditParent" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
             </div>
             <label class="flex items-center gap-2 font-semibold text-slate-700 pt-1">
@@ -255,7 +255,23 @@
     }
 
     function saveStore() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+      catch (e) { toast('Could not save: browser storage is full or blocked.'); }
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function codeTaken(code, exceptId) {
+      return Object.entries(store.students).some(([k, s]) => s && String(s.id || k) !== String(exceptId) && String(s.childCode || '').toUpperCase() === code);
     }
 
     function toast(msg) {
@@ -274,8 +290,23 @@
         <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Total Students</div><div class="font-display font-bold text-xl">${users.length}</div></div>
         <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Enabled Child Logins</div><div class="font-display font-bold text-xl text-emerald-600">${enabledCount}</div></div>
         <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Displayed Modules</div><div class="font-display font-bold text-xl text-violet-600">${pubGames} / ${store.games.length}</div></div>
-        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Site Sync</div><div class="font-display font-bold text-sm text-sky-700 pt-1">Live (Shared Storage)</div></div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Storage</div><div class="font-display font-bold text-sm text-sky-700 pt-1">This browser only</div></div>
       `;
+    }
+
+    function resetUserForm() {
+      document.getElementById('admUserFormTitle').textContent = 'Add New Student & Parent';
+      document.getElementById('admEditUserId').value = '';
+      document.getElementById('admUChildName').value = '';
+      document.getElementById('admUChildAge').value = '6';
+      document.getElementById('admUClass').value = 'Class Bunga Raya';
+      document.getElementById('admUParentName').value = '';
+      document.getElementById('admUParentContact').value = '';
+      document.getElementById('admUChildCode').value = '';
+      document.getElementById('admUParentPass').value = '';
+      document.getElementById('admUChildAllowed').checked = true;
+      document.getElementById('admUParentAllowed').checked = true;
+      document.getElementById('admUCurrAllowed').checked = true;
     }
 
     function loadUserIntoForm(id) {
@@ -288,8 +319,8 @@
       document.getElementById('admUClass').value = st.className || '';
       document.getElementById('admUParentName').value = st.parentName || '';
       document.getElementById('admUParentContact').value = st.parentContact || '';
-      document.getElementById('admUChildCode').value = st.childCode || 'AINA26';
-      document.getElementById('admUParentPass').value = st.parentPassword || 'Parent@123';
+      document.getElementById('admUChildCode').value = st.childCode || '';
+      document.getElementById('admUParentPass').value = st.parentPassword || '';
       document.getElementById('admUChildAllowed').checked = Boolean(st.enabled);
       document.getElementById('admUParentAllowed').checked = st.parentAllowed !== false;
       document.getElementById('admUCurrAllowed').checked = st.canViewCurriculum !== false;
@@ -300,26 +331,26 @@
       const list = Object.values(store.students || {});
       body.innerHTML = list.map(st => `
         <tr>
-          <td class="py-2.5 pr-2 font-bold">${st.name} <span class="font-normal text-slate-400">(${st.age}y)</span></td>
-          <td class="py-2.5 pr-2">${st.parentName}<div class="text-[11px] text-slate-400">${st.parentContact || ''}</div></td>
+          <td class="py-2.5 pr-2 font-bold">${esc(st.name)} <span class="font-normal text-slate-400">(${esc(st.age)}y)</span></td>
+          <td class="py-2.5 pr-2">${esc(st.parentName)}<div class="text-[11px] text-slate-400">${esc(st.parentContact || '')}</div></td>
           <td class="py-2.5 pr-2">
-            <button data-toggle-child="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            <button data-toggle-child="${esc(st.id)}" class="px-2 py-1 rounded-lg font-bold ${st.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
               ${st.enabled ? 'Allowed' : 'Blocked'}
             </button>
           </td>
           <td class="py-2.5 pr-2">
-            <button data-toggle-parent="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.parentAllowed !== false ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">
+            <button data-toggle-parent="${esc(st.id)}" class="px-2 py-1 rounded-lg font-bold ${st.parentAllowed !== false ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">
               ${st.parentAllowed !== false ? 'Allowed' : 'Blocked'}
             </button>
           </td>
           <td class="py-2.5 pr-2">
-            <button data-toggle-curr="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.canViewCurriculum !== false ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'}">
+            <button data-toggle-curr="${esc(st.id)}" class="px-2 py-1 rounded-lg font-bold ${st.canViewCurriculum !== false ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'}">
               ${st.canViewCurriculum !== false ? 'Visible' : 'Hidden'}
             </button>
           </td>
           <td class="py-2.5 flex gap-1">
-            <button data-edit-user="${st.id}" class="px-2 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200">Edit</button>
-            <button data-del-user="${st.id}" class="px-2 py-1 rounded-lg font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">✕</button>
+            <button data-edit-user="${esc(st.id)}" class="px-2 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200">Edit</button>
+            <button data-del-user="${esc(st.id)}" class="px-2 py-1 rounded-lg font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">✕</button>
           </td>
         </tr>
       `).join('');
@@ -327,24 +358,33 @@
       body.querySelectorAll('[data-toggle-child]').forEach(b => b.addEventListener('click', () => {
         const st = store.students[b.getAttribute('data-toggle-child')];
         st.enabled = !st.enabled;
-        saveStore(); renderUsers(); renderKpis(); toast(`${st.name} child login ${st.enabled ? 'allowed' : 'blocked'}.`);
+        saveStore(); renderUsers(); renderKpis(); syncUserFormToggles(st.id); toast(`${st.name} child login ${st.enabled ? 'allowed' : 'blocked'}.`);
       }));
       body.querySelectorAll('[data-toggle-parent]').forEach(b => b.addEventListener('click', () => {
         const st = store.students[b.getAttribute('data-toggle-parent')];
         st.parentAllowed = st.parentAllowed === false ? true : false;
-        saveStore(); renderUsers(); toast(`${st.parentName} parent login ${st.parentAllowed ? 'allowed' : 'blocked'}.`);
+        saveStore(); renderUsers(); renderKpis(); syncUserFormToggles(st.id); toast(`${st.parentName} parent login ${st.parentAllowed ? 'allowed' : 'blocked'}.`);
       }));
       body.querySelectorAll('[data-toggle-curr]').forEach(b => b.addEventListener('click', () => {
         const st = store.students[b.getAttribute('data-toggle-curr')];
         st.canViewCurriculum = st.canViewCurriculum === false ? true : false;
-        saveStore(); renderUsers(); toast(`Curriculum tab ${st.canViewCurriculum ? 'visible' : 'hidden'} for ${st.name}.`);
+        saveStore(); renderUsers(); syncUserFormToggles(st.id); toast(`Curriculum tab ${st.canViewCurriculum ? 'visible' : 'hidden'} for ${st.name}.`);
       }));
       body.querySelectorAll('[data-edit-user]').forEach(b => b.addEventListener('click', () => loadUserIntoForm(b.getAttribute('data-edit-user'))));
       body.querySelectorAll('[data-del-user]').forEach(b => b.addEventListener('click', () => {
-        delete store.students[b.getAttribute('data-del-user')];
+        const id = b.getAttribute('data-del-user');
+        const st = store.students[id];
+        if (!st || !confirm(`Remove ${st.name} and their parent login? This cannot be undone.`)) return;
+        delete store.students[id];
+        if (document.getElementById('admEditUserId').value === id) resetUserForm();
         saveStore(); renderUsers(); renderKpis(); toast('User removed.');
       }));
-      if (!document.getElementById('admEditUserId').value && list.length) loadUserIntoForm(list[0].id);
+    }
+
+    // Keep the edit form's checkboxes in step when a table toggle changes the same user.
+    function syncUserFormToggles(id) {
+      if (document.getElementById('admEditUserId').value !== id) return;
+      loadUserIntoForm(id);
     }
 
     function loadModuleIntoForm(id) {
@@ -366,12 +406,12 @@
       list.innerHTML = store.games.map(g => `
         <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-sm truncate">${g.icon} ${g.titleEn}</div>
-            <div class="text-[11px] text-slate-500 truncate">${g.strandEn}</div>
+            <div class="font-bold text-sm truncate">${esc(g.icon)} ${esc(g.titleEn)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${esc(g.strandEn)}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button data-pub="${g.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${g.published !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${g.published !== false ? 'Displayed' : 'Hidden'}</button>
-            <button data-edit="${g.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-100 text-violet-800">Edit</button>
+            <button data-pub="${esc(g.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${g.published !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${g.published !== false ? 'Displayed' : 'Hidden'}</button>
+            <button data-edit="${esc(g.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-100 text-violet-800">Edit</button>
           </div>
         </div>
       `).join('');
@@ -381,7 +421,6 @@
         saveStore(); renderGames(); renderKpis(); toast(`${g.titleEn} is now ${g.published ? 'Displayed' : 'Hidden'}.`);
       }));
       list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => loadModuleIntoForm(b.getAttribute('data-edit'))));
-      if (!document.getElementById('admEditId').value && store.games.length) loadModuleIntoForm(store.games[0].id);
     }
 
     document.getElementById('adminAuthForm').addEventListener('submit', e => {
@@ -397,6 +436,9 @@
         renderKpis();
         renderUsers();
         renderGames();
+        const firstUser = Object.values(store.students)[0];
+        if (firstUser) loadUserIntoForm(firstUser.id);
+        if (store.games.length) loadModuleIntoForm(store.games[0].id);
       } else {
         err.textContent = 'Invalid administrator credentials.';
         err.classList.remove('hidden');
@@ -407,39 +449,43 @@
       document.getElementById('adminDashSection').classList.add('hidden');
       document.getElementById('adminLoginSection').classList.remove('hidden');
       document.getElementById('adminLogoutBtn').classList.add('hidden');
+      document.getElementById('admPass').value = '';
     });
 
-    document.getElementById('admNewUserBtn').addEventListener('click', () => {
-      document.getElementById('admUserFormTitle').textContent = 'Add New Student & Parent';
-      document.getElementById('admEditUserId').value = '';
-      document.getElementById('admUChildName').value = '';
-      document.getElementById('admUClass').value = 'Class Bunga Raya';
-      document.getElementById('admUParentName').value = '';
-      document.getElementById('admUParentContact').value = '';
-      document.getElementById('admUChildAllowed').checked = true;
-      document.getElementById('admUParentAllowed').checked = true;
-      document.getElementById('admUCurrAllowed').checked = true;
-    });
+    document.getElementById('admNewUserBtn').addEventListener('click', resetUserForm);
 
     document.getElementById('admUserForm').addEventListener('submit', e => {
       e.preventDefault();
-      const id = document.getElementById('admEditUserId').value || ('stu_' + Date.now());
+      const editId = document.getElementById('admEditUserId').value;
+      const id = editId || ('stu_' + Date.now());
       const existing = store.students[id] || { stars: {}, attempts: {}, tpOverride: {} };
+
+      let code = document.getElementById('admUChildCode').value.trim().toUpperCase();
+      if (!code) code = genCode();
+      if (!/^[A-Z0-9]{6}$/.test(code)) { toast('Child code must be exactly six letters or numbers.'); return; }
+      if (codeTaken(code, id)) { toast('That child code is already used by another child.'); return; }
+
+      const name = document.getElementById('admUChildName').value.trim();
       store.students[id] = {
         ...existing,
         id,
-        name: document.getElementById('admUChildName').value.trim(),
+        name,
         age: Number(document.getElementById('admUChildAge').value),
         className: document.getElementById('admUClass').value.trim() || 'Class Bunga Raya',
         parentName: document.getElementById('admUParentName').value.trim(),
         parentContact: document.getElementById('admUParentContact').value.trim(),
-        childCode: (document.getElementById('admUChildCode').value.trim().toUpperCase() || 'AINA26'),
-        parentPassword: (document.getElementById('admUParentPass').value.trim() || 'Parent@123'),
+        childCode: code,
+        parentPassword: document.getElementById('admUParentPass').value.trim() || 'Parent@123',
         enabled: document.getElementById('admUChildAllowed').checked,
         parentAllowed: document.getElementById('admUParentAllowed').checked,
         canViewCurriculum: document.getElementById('admUCurrAllowed').checked
       };
-      saveStore(); renderUsers(); renderKpis(); toast('User & permissions saved!');
+      saveStore();
+      renderUsers();
+      renderKpis();
+      // Stay on this user after saving, so a second save edits instead of creating a duplicate.
+      loadUserIntoForm(id);
+      toast('User & permissions saved!');
     });
 
     document.getElementById('admShowAllBtn').addEventListener('click', () => {
@@ -469,36 +515,44 @@
       const strandText = document.getElementById('admEditStrand').selectedOptions[0].text;
       const childGuides = document.getElementById('admEditChild').value.split('\n').map(x => x.trim()).filter(Boolean);
       const parentGuides = document.getElementById('admEditParent').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const title = document.getElementById('admEditTitle').value.trim();
+      const icon = document.getElementById('admEditIcon').value.trim() || '✨';
+      const desc = document.getElementById('admEditDesc').value.trim();
+      const published = document.getElementById('admEditPublished').checked;
+      let savedId = id;
       if (id) {
         const g = store.games.find(x => x.id === id);
         if (g) {
-          g.titleEn = document.getElementById('admEditTitle').value.trim();
-          g.icon = document.getElementById('admEditIcon').value.trim() || '✨';
+          g.titleEn = title;
+          g.icon = icon;
           g.strandKey = strandKey;
           g.strandEn = strandText;
-          g.descEn = document.getElementById('admEditDesc').value.trim();
-          g.guides.child = childGuides;
-          g.guides.parent = parentGuides;
-          g.published = document.getElementById('admEditPublished').checked;
+          g.descEn = desc;
+          g.guides = { ...(g.guides || {}), child: childGuides, parent: parentGuides };
+          g.published = published;
         }
       } else {
+        savedId = 'custom_' + Date.now();
         store.games.push({
-          id: 'custom_' + Date.now(),
+          id: savedId,
           strandKey,
-          published: document.getElementById('admEditPublished').checked,
-          icon: document.getElementById('admEditIcon').value.trim() || '✨',
+          published,
+          icon,
           color: 'from-amber-400 to-rose-400',
           badgeBg: 'bg-amber-100 text-amber-800',
-          titleEn: document.getElementById('admEditTitle').value.trim(),
-          titleBm: document.getElementById('admEditTitle').value.trim(),
+          titleEn: title,
+          titleBm: title,
           strandEn: strandText,
           strandBm: strandText,
-          descEn: document.getElementById('admEditDesc').value.trim(),
-          descBm: document.getElementById('admEditDesc').value.trim(),
+          descEn: desc,
+          descBm: desc,
           guides: { child: childGuides, parent: parentGuides, teacher: ['Added via Admin Console.'] }
         });
       }
-      saveStore(); renderGames(); renderKpis(); toast('Module saved!');
+      saveStore(); renderGames(); renderKpis();
+      // Switch the form to the saved module so the next save edits it rather than adding another copy.
+      loadModuleIntoForm(savedId);
+      toast('Module saved!');
     });
   </script>
 </body>
