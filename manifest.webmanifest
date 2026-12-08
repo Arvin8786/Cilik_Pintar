@@ -1,0 +1,26 @@
+{
+  "id": "./index.html",
+  "name": "Cilik Pintar \u00b7 KP2026 Preschool Hub",
+  "short_name": "Cilik Pintar",
+  "description": "Interactive KP2026 preschool learning hub with 10 games, parent registration, graphical dashboard, and step-by-step guides.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFBF2",
+  "theme_color": "#F59E0B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
