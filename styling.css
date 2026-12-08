@@ -71,6 +71,13 @@ select:focus-visible {
   font-size: 24px;
 }
 
+.brandmark img {
+  width: 42px;
+  height: 42px;
+  border-radius: 15px;
+  display: block;
+}
+
 .nav { display: flex; gap: 8px; }
 
 .nav button,
