@@ -163,6 +163,7 @@
         <button id="loginBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 tap-btn">
           🔐 <span id="loginBtnLabel">Child / Parent Login</span>
         </button>
+        <button id="globalLogoutBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 tap-btn">Sign Out</button>
       </div>
     </div>
   </header>
@@ -286,6 +287,7 @@
                 Sign In to Parent Console →
               </button>
             </form>
+            <div id="homeLoginError" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert" aria-live="polite"></div>
           </div>
         </div>
       </div>
@@ -2709,6 +2711,7 @@
       const isGuest = state.role === 'guest';
       document.getElementById('navPlayBtn').classList.toggle('hidden', isGuest);
       document.getElementById('navHubBtn').classList.toggle('hidden', isGuest);
+      document.getElementById('globalLogoutBtn').classList.toggle('hidden', isGuest);
     }
 
     function applyAccessibilityLabels() {
@@ -2759,10 +2762,11 @@
       document.getElementById('loginTabParent').addEventListener('click', () => openLoginModalTab('parent'));
       document.getElementById('loginTabRegister').addEventListener('click', () => openLoginModalTab('register'));
 
-      function handleChildSignIn(childId, enteredCode) {
-        const st = state.students && state.students[childId];
+      function handleChildSignIn(childId, enteredCode, errorElement = document.getElementById('loginErrorMsg')) {
+        const profileEntry = Object.entries(state.students || {}).find(([key, student]) => String(student.id || key) === String(childId));
+        const st = profileEntry && profileEntry[1];
         if (!st) {
-          const err = document.getElementById('loginErrorMsg');
+          const err = errorElement;
           err.textContent = 'Please select a valid child profile.';
           err.classList.remove('hidden');
           return;
@@ -2771,11 +2775,8 @@
         const expected = (st.childCode || 'AINA26').toUpperCase();
         if (!/^[A-Z0-9]{6}$/.test(code) || code !== expected) {
           showToast('Invalid 6-character Child Login Code.');
-          const err = document.getElementById('loginErrorMsg');
-          if (err && !document.getElementById('loginModal').classList.contains('hidden')) {
-            err.textContent = 'Invalid 6-character Child Login Code.';
-            err.classList.remove('hidden');
-          }
+          errorElement.textContent = 'Invalid 6-character Child Login Code.';
+          errorElement.classList.remove('hidden');
           return;
         }
         if (!st.enabled) {
@@ -2783,7 +2784,7 @@
           openLoginModalTab('parent');
           return;
         }
-        state.activeChildId = childId;
+        state.activeChildId = st.id || profileEntry[0];
         state.role = 'child';
         saveState();
         document.getElementById('loginModal').classList.add('hidden');
@@ -2799,6 +2800,109 @@
           document.getElementById('loginModalChildSelect').value,
           document.getElementById('mChildCodeInput').value
         );
+      });
+
+      function handleParentSignIn(targetId, enteredPassword, errorElement) {
+        errorElement.classList.add('hidden');
+        const entries = Object.entries(state.students || {});
+        const match = entries.find(([key, student]) => String(student.id || key) === String(targetId));
+        const stu = match && match[1];
+        if (!stu) {
+          errorElement.textContent = 'No child profile is selected. Please register a child or choose a profile.';
+          errorElement.classList.remove('hidden');
+          return;
+        }
+        const pass = String(enteredPassword || '').trim();
+        const expectedPass = String(stu.parentPassword || 'Parent@123').trim();
+        if (pass !== expectedPass) {
+          errorElement.textContent = 'That password does not match this parent profile. Please try again.';
+          errorElement.classList.remove('hidden');
+          return;
+        }
+        if (stu.parentAllowed === false) {
+          errorElement.textContent = 'Parent login has been disabled by the administrator.';
+          errorElement.classList.remove('hidden');
+          return;
+        }
+        state.role = 'parent';
+        state.activeChildId = stu.id || match[0];
+        saveState();
+        document.getElementById('loginModal').classList.add('hidden');
+        updateAuthUI();
+        switchView('parent');
+        showToast('Signed in to Parent Console!');
+      }
+
+      document.getElementById('homeTabChild').addEventListener('click', () => {
+        document.getElementById('homeChildForm').classList.remove('hidden');
+        document.getElementById('homeParentPanel').classList.add('hidden');
+        document.getElementById('homeTabChild').className = 'py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm tap-btn';
+        document.getElementById('homeTabParent').className = 'py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 tap-btn';
+        document.getElementById('homeLoginError').classList.add('hidden');
+      });
+      document.getElementById('homeTabParent').addEventListener('click', () => {
+        syncParentChildDropdown();
+        document.getElementById('homeChildForm').classList.add('hidden');
+        document.getElementById('homeParentPanel').classList.remove('hidden');
+        document.getElementById('homeTabParent').className = 'py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-sm tap-btn';
+        document.getElementById('homeTabChild').className = 'py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 tap-btn';
+        document.getElementById('homeLoginError').classList.add('hidden');
+      });
+      document.getElementById('homeSubRegister').addEventListener('click', () => {
+        document.getElementById('homeRegisterForm').classList.remove('hidden');
+        document.getElementById('homeParentForm').classList.add('hidden');
+        document.getElementById('homeSubRegister').className = 'py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white tap-btn';
+        document.getElementById('homeSubLogin').className = 'py-1.5 rounded-lg text-xs font-bold text-slate-700 tap-btn';
+      });
+      document.getElementById('homeSubLogin').addEventListener('click', () => {
+        syncParentChildDropdown();
+        document.getElementById('homeRegisterForm').classList.add('hidden');
+        document.getElementById('homeParentForm').classList.remove('hidden');
+        document.getElementById('homeSubLogin').className = 'py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white tap-btn';
+        document.getElementById('homeSubRegister').className = 'py-1.5 rounded-lg text-xs font-bold text-slate-700 tap-btn';
+      });
+      document.getElementById('homeChildForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = document.getElementById('homeLoginError');
+        err.classList.add('hidden');
+        handleChildSignIn(document.getElementById('hChildSelect').value, document.getElementById('hChildCodeInput').value, err);
+      });
+      document.getElementById('homeParentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        handleParentSignIn(document.getElementById('hLoginChildProfile').value, document.getElementById('hParentPin').value, document.getElementById('homeLoginError'));
+      });
+      document.getElementById('homeRegisterForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const childCode = document.getElementById('hRegChildCode').value.trim().toUpperCase();
+        const err = document.getElementById('homeLoginError');
+        err.classList.add('hidden');
+        if (!/^[A-Z0-9]{6}$/.test(childCode)) {
+          err.textContent = 'Child login code must be exactly six letters or numbers.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const id = `stu_${Date.now()}`;
+        const age = Number(document.getElementById('hRegChildAge').value);
+        state.students[id] = {
+          id, name: document.getElementById('hRegChildName').value.trim(), age,
+          className: age === 6 ? 'Class Bunga Raya' : 'Class Melati',
+          parentName: document.getElementById('hRegParentName').value.trim(),
+          parentContact: document.getElementById('hRegParentContact').value.trim(),
+          parentPassword: document.getElementById('hRegParentPass').value,
+          childCode, enabled: document.getElementById('hRegEnableNow').checked,
+          parentAllowed: true, canViewCurriculum: true, stars: {}, attempts: {}, tpOverride: {}
+        };
+        state.activeChildId = id;
+        state.role = 'parent';
+        saveState();
+        syncParentChildDropdown();
+        updateAuthUI();
+        renderGamesGrid();
+        switchView(state.students[id].enabled ? 'play' : 'parent');
+        showToast(`${state.students[id].name} registered! Child code: ${childCode}`);
+      });
+      document.getElementById('hGenCodeBtn').addEventListener('click', () => {
+        document.getElementById('hRegChildCode').value = gen6Code();
       });
 
       document.getElementById('staffPortalLink').addEventListener('click', () => {
@@ -2869,36 +2973,7 @@
 
       document.getElementById('parentLoginForm').addEventListener('submit', e => {
         e.preventDefault();
-        const err = document.getElementById('loginErrorMsg');
-        err.classList.add('hidden');
-        const targetId = document.getElementById('loginChildProfile').value;
-        const stu = Object.values(state.students || {}).find((student, index) =>
-          String(student.id || Object.keys(state.students)[index]) === String(targetId)
-        );
-        if (!stu) {
-          err.textContent = 'Please select a valid child profile.';
-          err.classList.remove('hidden');
-          return;
-        }
-        const pass = document.getElementById('parentPinInput').value.trim();
-        const expectedPass = String(stu.parentPassword || 'Parent@123');
-        if (pass !== expectedPass && pass !== expectedPass.trim()) {
-          err.textContent = 'Invalid parent password.';
-          err.classList.remove('hidden');
-          return;
-        }
-        if (stu && stu.parentAllowed === false) {
-          err.textContent = 'Parent login has been disabled by the administrator.';
-          err.classList.remove('hidden');
-          return;
-        }
-        state.role = 'parent';
-        state.activeChildId = stu.id || targetId;
-        saveState();
-        document.getElementById('loginModal').classList.add('hidden');
-        updateAuthUI();
-        switchView('parent');
-        showToast('Signed in to Parent Console!');
+        handleParentSignIn(document.getElementById('loginChildProfile').value, document.getElementById('parentPinInput').value, document.getElementById('loginErrorMsg'));
       });
 
       const ADMIN_DEFAULT_USER = 'user012345';
@@ -2933,13 +3008,22 @@
         state.role = 'guest';
         saveState();
         updateAuthUI();
-        switchView('play');
+        switchView('welcome');
       });
       document.getElementById('managerLogoutBtn').addEventListener('click', () => {
         state.role = 'guest';
         saveState();
         updateAuthUI();
-        switchView('play');
+        switchView('welcome');
+      });
+      document.getElementById('globalLogoutBtn').addEventListener('click', () => {
+        state.role = 'guest';
+        saveState();
+        document.getElementById('loginModal').classList.add('hidden');
+        document.getElementById('staffLoginModal').classList.add('hidden');
+        updateAuthUI();
+        switchView('welcome');
+        showToast('You have signed out.');
       });
 
       // Manager Edit / Add Form
