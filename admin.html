@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrator Console · Cilik Pintar KP2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold">🛠️</div>
+        <div>
+          <div class="font-display font-bold text-lg text-slate-900">Cilik Pintar · Admin Console</div>
+          <div class="text-xs text-slate-500">Users, Permissions &amp; KP2026 Module Display Control</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">← Back to Main Site</a>
+        <button id="adminLogoutBtn" class="hidden px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- LOGIN CARD -->
+    <section id="adminLoginSection" class="max-w-md mx-auto mt-10 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <h1 class="font-display text-2xl font-bold text-slate-900">Administrator Sign In</h1>
+      <p class="text-xs text-slate-500">Sign in to edit users, manage login &amp; module permissions, and choose which KP2026 modules are displayed.</p>
+      <form id="adminAuthForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Username or Superadmin Email</label>
+          <input id="admUser" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <input id="admPass" type="password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold">Sign In to Admin Console</button>
+        <div id="admErr" class="hidden text-xs font-semibold text-rose-600"></div>
+      </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="adminDashSection" class="hidden space-y-6">
+      <div id="admToast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="admKpiRow"></div>
+
+      <!-- 1. USERS & PERMISSIONS -->
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold text-slate-900">👥 Users &amp; Permissions</h2>
+              <p class="text-xs text-slate-500">Edit user details and toggle Child Login, Parent Login, and Curriculum Hub permissions.</p>
+            </div>
+            <button id="admNewUserBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Add User</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2">Child</th>
+                  <th class="py-2 pr-2">Parent</th>
+                  <th class="py-2 pr-2">Child Login</th>
+                  <th class="py-2 pr-2">Parent Login</th>
+                  <th class="py-2 pr-2">Curriculum Tab</th>
+                  <th class="py-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admUsersBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Edit / Add User Form -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="font-display text-lg font-bold text-slate-900" id="admUserFormTitle">Edit User &amp; Permissions</h3>
+          <form id="admUserForm" class="space-y-2.5 text-xs">
+            <input type="hidden" id="admEditUserId" />
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Child's Name</label>
+              <input id="admUChildName" type="text" placeholder="e.g. Aina" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Age</label>
+                <select id="admUChildAge" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="5">5 yrs</option>
+                  <option value="6">6 yrs</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Class</label>
+                <input id="admUClass" type="text" placeholder="Class Bunga Raya" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Parent Name</label>
+              <input id="admUParentName" type="text" placeholder="e.g. Puan Aisyah" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Parent Contact</label>
+              <input id="admUParentContact" type="text" placeholder="email or phone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <label class="flex items-center gap-2 font-semibold text-slate-700">
+                <input id="admUChildAllowed" type="checkbox" checked class="rounded border-slate-300" />
+                Allow Child Login &amp; Play Zone
+              </label>
+              <label class="flex items-center gap-2 font-semibold text-slate-700">
+                <input id="admUParentAllowed" type="checkbox" checked class="rounded border-slate-300" />
+                Allow Parent Login &amp; Dashboard
+              </label>
+              <label class="flex items-center gap-2 font-semibold text-slate-700">
+                <input id="admUCurrAllowed" type="checkbox" checked class="rounded border-slate-300" />
+                Allow Curriculum &amp; Assessment Tab
+              </label>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Save User &amp; Permissions</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. MODULE DISPLAY & CONTENT CONTROL -->
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold text-slate-900">🎮 Module Display &amp; Content Control</h2>
+              <p class="text-xs text-slate-500">Choose which KP2026 modules are displayed on the site, or edit their instructions.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="admShowAllBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">Show All</button>
+              <button id="admHideAllBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Hide All</button>
+              <button id="admNewModBtn" class="px-2.5 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">+ New Module</button>
+            </div>
+          </div>
+          <div id="admGamesList" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="font-display text-lg font-bold text-slate-900" id="admFormTitle">Edit Selected Module</h3>
+          <form id="admEditForm" class="space-y-2.5 text-xs">
+            <input type="hidden" id="admEditId" />
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block font-bold text-slate-600 mb-1">Module Title</label>
+                <input id="admEditTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Icon</label>
+                <input id="admEditIcon" type="text" value="✨" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-center" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">KP2026 Learning Area</label>
+              <select id="admEditStrand" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="literacy">Language &amp; Literacy (Bahasa dan Literasi)</option>
+                <option value="cognitive">Cognitive (Kognitif)</option>
+                <option value="socio">Socio-Emotional (Sosioemosi)</option>
+                <option value="physical">Physical &amp; Self-Wellbeing</option>
+                <option value="values">Values &amp; Citizenship</option>
+                <option value="creativity">Creativity &amp; Aesthetics</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Description</label>
+              <input id="admEditDesc" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" required />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Child Instructions (1 step per line)</label>
+              <textarea id="admEditChild" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Parent Instructions (1 step per line)</label>
+              <textarea id="admEditParent" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            </div>
+            <label class="flex items-center gap-2 font-semibold text-slate-700 pt-1">
+              <input id="admEditPublished" type="checkbox" checked class="rounded border-slate-300" />
+              Display this module in Play Zone
+            </label>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold">Save Module Changes</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cilik_pintar_kp2026_v3';
+    const SUPER_EMAIL = 'arvin8786@gmail.com';
+    const ADMIN_USER = 'user012345';
+    const ADMIN_PASS = 'Password@123456789';
+
+    const DEFAULT_MODULES = [
+      { id: 'literacy', strandKey: 'literacy', published: true, icon: '📖', color: 'from-sky-400 to-blue-500', badgeBg: 'bg-sky-100 text-sky-800', titleEn: 'Story & Sound Match', strandEn: 'Language & Literacy (Bahasa dan Literasi)', descEn: 'Match familiar words and beginning sounds in English and Bahasa Melayu.', guides: { child: ['1. Tap Hear Word.', '2. Match the picture!'], parent: ['1. Sound out the first letter together.'] } },
+      { id: 'rhyme', strandKey: 'literacy', published: true, icon: '🎶', color: 'from-indigo-400 to-sky-500', badgeBg: 'bg-indigo-100 text-indigo-800', titleEn: 'Rhyme & Word Builder', strandEn: 'Language & Literacy (Bahasa dan Literasi)', descEn: 'Spot words that sound alike at the end (Cat–Hat, Sun–Bun).', guides: { child: ['1. Say the top word aloud.', '2. Tap the rhyming twin!'], parent: ['1. Emphasize the ending sound together.'] } },
+      { id: 'cognitive', strandKey: 'cognitive', published: true, icon: '🧩', color: 'from-emerald-400 to-teal-500', badgeBg: 'bg-emerald-100 text-emerald-800', titleEn: 'Jungle Pattern & Count', strandEn: 'Cognitive (Kognitif)', descEn: 'Complete tropical patterns and count objects from 1 to 10.', guides: { child: ['1. Say the pattern aloud.', '2. Tap the missing piece!'], parent: ['1. Point and count 1-to-1 with your child.'] } },
+      { id: 'shapes', strandKey: 'cognitive', published: true, icon: '🔺', color: 'from-teal-400 to-cyan-500', badgeBg: 'bg-teal-100 text-teal-800', titleEn: 'Shape & Real-World Hunt', strandEn: 'Cognitive (Kognitif)', descEn: 'Discover 2D shapes by counting sides and matching everyday objects.', guides: { child: ['1. Count the sides.', '2. Tap the matching shape!'], parent: ['1. Go on a shape hunt in your room.'] } },
+      { id: 'socio', strandKey: 'socio', published: true, icon: '💛', color: 'from-amber-400 to-orange-500', badgeBg: 'bg-amber-100 text-amber-800', titleEn: 'Feelings Mirror & Calm', strandEn: 'Socio-Emotional (Sosioemosi)', descEn: 'Spot feelings, practice empathy, and breathe with the Calm Bubble.', guides: { child: ['1. Pick how the friend feels.', '2. Choose a kind action!'], parent: ['1. Practice the Calm Bubble together.'] } },
+      { id: 'manners', strandKey: 'socio', published: true, icon: '💬', color: 'from-amber-400 to-yellow-500', badgeBg: 'bg-amber-100 text-amber-800', titleEn: 'Polite Words & Turn-Taking', strandEn: 'Socio-Emotional (Sosioemosi)', descEn: 'Practice saying Please, Thank You, and Sorry in everyday moments.', guides: { child: ['1. Listen to the moment.', '2. Pick the polite word!'], parent: ['1. Role-play polite phrases in EN & BM.'] } },
+      { id: 'physical', strandKey: 'physical', published: true, icon: '🤸', color: 'from-rose-400 to-pink-500', badgeBg: 'bg-rose-100 text-rose-800', titleEn: 'Healthy Bento & Move', strandEn: 'Physical & Self-Wellbeing', descEn: 'Pack a balanced lunchbox and join the 15-second animal movement game.', guides: { child: ['1. Pack 4 healthy foods.', '2. Move like an animal!'], parent: ['1. Do the animal hops together!'] } },
+      { id: 'routine', strandKey: 'physical', published: true, icon: '🪥', color: 'from-pink-400 to-rose-500', badgeBg: 'bg-pink-100 text-pink-800', titleEn: 'Morning Routine & Hygiene', strandEn: 'Physical & Self-Wellbeing', descEn: 'Build independence by choosing the right self-care steps.', guides: { child: ['1. Pick the morning step in order!'], parent: ['1. Compare with your real morning routine.'] } },
+      { id: 'values', strandKey: 'values', published: true, icon: '🤝', color: 'from-violet-400 to-purple-500', badgeBg: 'bg-violet-100 text-violet-800', titleEn: 'Taman Kita Helper', strandEn: 'Spirituality, Values & Citizenship', descEn: 'Care for our shared neighbourhood park through kindness and recycling.', guides: { child: ['1. Sort items into the right bin!'], parent: ['1. Talk about caring for shared spaces.'] } },
+      { id: 'nature', strandKey: 'values', published: true, icon: '🌦️', color: 'from-lime-500 to-emerald-600', badgeBg: 'bg-lime-100 text-lime-800', titleEn: 'Nature & Weather Explorer', strandEn: 'Spirituality, Values & Citizenship', descEn: 'Match Malaysian weather to smart outfits and care for plants.', guides: { child: ['1. Check the weather card.', '2. Pick the smart tool!'], parent: ['1. Look outside and name today’s weather.'] } },
+      { id: 'creativity', strandKey: 'creativity', published: true, icon: '🎨', color: 'from-fuchsia-400 to-rose-500', badgeBg: 'bg-fuchsia-100 text-fuchsia-800', titleEn: 'Batik & Rhythm Studio', strandEn: 'Creativity & Aesthetics', descEn: 'Paint with hibiscus stamps and play a 5-note musical xylophone.', guides: { child: ['1. Draw or stamp.', '2. Tap xylophone bars!'], parent: ['1. Ask your child to tell a story about their art.'] } },
+      { id: 'colors', strandKey: 'creativity', published: true, icon: '🌈', color: 'from-pink-400 to-amber-400', badgeBg: 'bg-pink-100 text-pink-800', titleEn: 'Colour Mixing & Batik Lab', strandEn: 'Creativity & Aesthetics', descEn: 'Mix primary colours to discover secondary colours!', guides: { child: ['1. Look at the 2 colours.', '2. Tap what they make!'], parent: ['1. Mix real food colouring in water at home!'] } }
+    ];
+
+    let store = { students: {}, games: [] };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) store = JSON.parse(raw);
+    } catch (e) {}
+
+    if (!store.students || !Object.keys(store.students).length) {
+      store.students = {
+        aina: { id: 'aina', name: 'Aina', age: 6, className: 'Class Bunga Raya', parentName: 'Puan Aisyah', parentContact: 'aisyah@family.my', enabled: true, parentAllowed: true, canViewCurriculum: true, stars: {}, attempts: {}, tpOverride: {} },
+        ethan: { id: 'ethan', name: 'Ethan', age: 5, className: 'Class Melati', parentName: 'Mr. Tan', parentContact: 'tan.family@email.my', enabled: false, parentAllowed: true, canViewCurriculum: true, stars: {}, attempts: {}, tpOverride: {} }
+      };
+    }
+    if (!store.games || !store.games.length) {
+      store.games = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('admToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function renderKpis() {
+      const users = Object.values(store.students || {});
+      const enabledCount = users.filter(u => u.enabled).length;
+      const pubGames = (store.games || []).filter(g => g.published !== false).length;
+      document.getElementById('admKpiRow').innerHTML = `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Total Students</div><div class="font-display font-bold text-xl">${users.length}</div></div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Enabled Child Logins</div><div class="font-display font-bold text-xl text-emerald-600">${enabledCount}</div></div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Displayed Modules</div><div class="font-display font-bold text-xl text-violet-600">${pubGames} / ${store.games.length}</div></div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200"><div class="text-xs text-slate-500">Site Sync</div><div class="font-display font-bold text-sm text-sky-700 pt-1">Live (Shared Storage)</div></div>
+      `;
+    }
+
+    function loadUserIntoForm(id) {
+      const st = store.students[id];
+      if (!st) return;
+      document.getElementById('admUserFormTitle').textContent = `Edit: ${st.name}`;
+      document.getElementById('admEditUserId').value = st.id;
+      document.getElementById('admUChildName').value = st.name;
+      document.getElementById('admUChildAge').value = String(st.age || 6);
+      document.getElementById('admUClass').value = st.className || '';
+      document.getElementById('admUParentName').value = st.parentName || '';
+      document.getElementById('admUParentContact').value = st.parentContact || '';
+      document.getElementById('admUChildAllowed').checked = Boolean(st.enabled);
+      document.getElementById('admUParentAllowed').checked = st.parentAllowed !== false;
+      document.getElementById('admUCurrAllowed').checked = st.canViewCurriculum !== false;
+    }
+
+    function renderUsers() {
+      const body = document.getElementById('admUsersBody');
+      const list = Object.values(store.students || {});
+      body.innerHTML = list.map(st => `
+        <tr>
+          <td class="py-2.5 pr-2 font-bold">${st.name} <span class="font-normal text-slate-400">(${st.age}y)</span></td>
+          <td class="py-2.5 pr-2">${st.parentName}<div class="text-[11px] text-slate-400">${st.parentContact || ''}</div></td>
+          <td class="py-2.5 pr-2">
+            <button data-toggle-child="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${st.enabled ? 'Allowed' : 'Blocked'}
+            </button>
+          </td>
+          <td class="py-2.5 pr-2">
+            <button data-toggle-parent="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.parentAllowed !== false ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">
+              ${st.parentAllowed !== false ? 'Allowed' : 'Blocked'}
+            </button>
+          </td>
+          <td class="py-2.5 pr-2">
+            <button data-toggle-curr="${st.id}" class="px-2 py-1 rounded-lg font-bold ${st.canViewCurriculum !== false ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'}">
+              ${st.canViewCurriculum !== false ? 'Visible' : 'Hidden'}
+            </button>
+          </td>
+          <td class="py-2.5 flex gap-1">
+            <button data-edit-user="${st.id}" class="px-2 py-1 rounded-lg font-bold bg-slate-100 hover:bg-slate-200">Edit</button>
+            <button data-del-user="${st.id}" class="px-2 py-1 rounded-lg font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      body.querySelectorAll('[data-toggle-child]').forEach(b => b.addEventListener('click', () => {
+        const st = store.students[b.getAttribute('data-toggle-child')];
+        st.enabled = !st.enabled;
+        saveStore(); renderUsers(); renderKpis(); toast(`${st.name} child login ${st.enabled ? 'allowed' : 'blocked'}.`);
+      }));
+      body.querySelectorAll('[data-toggle-parent]').forEach(b => b.addEventListener('click', () => {
+        const st = store.students[b.getAttribute('data-toggle-parent')];
+        st.parentAllowed = st.parentAllowed === false ? true : false;
+        saveStore(); renderUsers(); toast(`${st.parentName} parent login ${st.parentAllowed ? 'allowed' : 'blocked'}.`);
+      }));
+      body.querySelectorAll('[data-toggle-curr]').forEach(b => b.addEventListener('click', () => {
+        const st = store.students[b.getAttribute('data-toggle-curr')];
+        st.canViewCurriculum = st.canViewCurriculum === false ? true : false;
+        saveStore(); renderUsers(); toast(`Curriculum tab ${st.canViewCurriculum ? 'visible' : 'hidden'} for ${st.name}.`);
+      }));
+      body.querySelectorAll('[data-edit-user]').forEach(b => b.addEventListener('click', () => loadUserIntoForm(b.getAttribute('data-edit-user'))));
+      body.querySelectorAll('[data-del-user]').forEach(b => b.addEventListener('click', () => {
+        delete store.students[b.getAttribute('data-del-user')];
+        saveStore(); renderUsers(); renderKpis(); toast('User removed.');
+      }));
+      if (!document.getElementById('admEditUserId').value && list.length) loadUserIntoForm(list[0].id);
+    }
+
+    function loadModuleIntoForm(id) {
+      const g = store.games.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('admFormTitle').textContent = `Edit: ${g.titleEn}`;
+      document.getElementById('admEditId').value = g.id;
+      document.getElementById('admEditTitle').value = g.titleEn;
+      document.getElementById('admEditIcon').value = g.icon || '✨';
+      document.getElementById('admEditStrand').value = g.strandKey || 'literacy';
+      document.getElementById('admEditDesc').value = g.descEn;
+      document.getElementById('admEditChild').value = (g.guides && g.guides.child || []).join('\n');
+      document.getElementById('admEditParent').value = (g.guides && g.guides.parent || []).join('\n');
+      document.getElementById('admEditPublished').checked = g.published !== false;
+    }
+
+    function renderGames() {
+      const list = document.getElementById('admGamesList');
+      list.innerHTML = store.games.map(g => `
+        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">${g.icon} ${g.titleEn}</div>
+            <div class="text-[11px] text-slate-500 truncate">${g.strandEn}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button data-pub="${g.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${g.published !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${g.published !== false ? 'Displayed' : 'Hidden'}</button>
+            <button data-edit="${g.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-100 text-violet-800">Edit</button>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', () => {
+        const g = store.games.find(x => x.id === b.getAttribute('data-pub'));
+        g.published = g.published === false ? true : false;
+        saveStore(); renderGames(); renderKpis(); toast(`${g.titleEn} is now ${g.published ? 'Displayed' : 'Hidden'}.`);
+      }));
+      list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => loadModuleIntoForm(b.getAttribute('data-edit'))));
+      if (!document.getElementById('admEditId').value && store.games.length) loadModuleIntoForm(store.games[0].id);
+    }
+
+    document.getElementById('adminAuthForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = document.getElementById('admUser').value.trim().toLowerCase();
+      const p = document.getElementById('admPass').value.trim();
+      if ((u === ADMIN_USER || u === SUPER_EMAIL) && p === ADMIN_PASS) {
+        document.getElementById('adminLoginSection').classList.add('hidden');
+        document.getElementById('adminDashSection').classList.remove('hidden');
+        document.getElementById('adminLogoutBtn').classList.remove('hidden');
+        renderKpis();
+        renderUsers();
+        renderGames();
+      } else {
+        const err = document.getElementById('admErr');
+        err.textContent = 'Invalid administrator credentials.';
+        err.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      document.getElementById('adminDashSection').classList.add('hidden');
+      document.getElementById('adminLoginSection').classList.remove('hidden');
+      document.getElementById('adminLogoutBtn').classList.add('hidden');
+    });
+
+    document.getElementById('admNewUserBtn').addEventListener('click', () => {
+      document.getElementById('admUserFormTitle').textContent = 'Add New Student & Parent';
+      document.getElementById('admEditUserId').value = '';
+      document.getElementById('admUChildName').value = '';
+      document.getElementById('admUClass').value = 'Class Bunga Raya';
+      document.getElementById('admUParentName').value = '';
+      document.getElementById('admUParentContact').value = '';
+      document.getElementById('admUChildAllowed').checked = true;
+      document.getElementById('admUParentAllowed').checked = true;
+      document.getElementById('admUCurrAllowed').checked = true;
+    });
+
+    document.getElementById('admUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('admEditUserId').value || ('stu_' + Date.now());
+      const existing = store.students[id] || { stars: {}, attempts: {}, tpOverride: {} };
+      store.students[id] = {
+        ...existing,
+        id,
+        name: document.getElementById('admUChildName').value.trim(),
+        age: Number(document.getElementById('admUChildAge').value),
+        className: document.getElementById('admUClass').value.trim() || 'Class Bunga Raya',
+        parentName: document.getElementById('admUParentName').value.trim(),
+        parentContact: document.getElementById('admUParentContact').value.trim(),
+        enabled: document.getElementById('admUChildAllowed').checked,
+        parentAllowed: document.getElementById('admUParentAllowed').checked,
+        canViewCurriculum: document.getElementById('admUCurrAllowed').checked
+      };
+      saveStore(); renderUsers(); renderKpis(); toast('User & permissions saved!');
+    });
+
+    document.getElementById('admShowAllBtn').addEventListener('click', () => {
+      store.games.forEach(g => g.published = true);
+      saveStore(); renderGames(); renderKpis(); toast('All modules displayed.');
+    });
+    document.getElementById('admHideAllBtn').addEventListener('click', () => {
+      store.games.forEach(g => g.published = false);
+      saveStore(); renderGames(); renderKpis(); toast('All modules hidden.');
+    });
+
+    document.getElementById('admNewModBtn').addEventListener('click', () => {
+      document.getElementById('admFormTitle').textContent = 'Create New Module';
+      document.getElementById('admEditId').value = '';
+      document.getElementById('admEditTitle').value = '';
+      document.getElementById('admEditIcon').value = '✨';
+      document.getElementById('admEditDesc').value = '';
+      document.getElementById('admEditChild').value = '1. Follow the prompt.\n2. Complete the activity!';
+      document.getElementById('admEditParent').value = '1. Guide your child step-by-step.';
+      document.getElementById('admEditPublished').checked = true;
+    });
+
+    document.getElementById('admEditForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('admEditId').value;
+      const strandKey = document.getElementById('admEditStrand').value;
+      const strandText = document.getElementById('admEditStrand').selectedOptions[0].text;
+      const childGuides = document.getElementById('admEditChild').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const parentGuides = document.getElementById('admEditParent').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (id) {
+        const g = store.games.find(x => x.id === id);
+        if (g) {
+          g.titleEn = document.getElementById('admEditTitle').value.trim();
+          g.icon = document.getElementById('admEditIcon').value.trim() || '✨';
+          g.strandKey = strandKey;
+          g.strandEn = strandText;
+          g.descEn = document.getElementById('admEditDesc').value.trim();
+          g.guides.child = childGuides;
+          g.guides.parent = parentGuides;
+          g.published = document.getElementById('admEditPublished').checked;
+        }
+      } else {
+        store.games.push({
+          id: 'custom_' + Date.now(),
+          strandKey,
+          published: document.getElementById('admEditPublished').checked,
+          icon: document.getElementById('admEditIcon').value.trim() || '✨',
+          color: 'from-amber-400 to-rose-400',
+          badgeBg: 'bg-amber-100 text-amber-800',
+          titleEn: document.getElementById('admEditTitle').value.trim(),
+          titleBm: document.getElementById('admEditTitle').value.trim(),
+          strandEn: strandText,
+          strandBm: strandText,
+          descEn: document.getElementById('admEditDesc').value.trim(),
+          descBm: document.getElementById('admEditDesc').value.trim(),
+          guides: { child: childGuides, parent: parentGuides, teacher: ['Added via Admin Console.'] }
+        });
+      }
+      saveStore(); renderGames(); renderKpis(); toast('Module saved!');
+    });
+  </script>
+</body>
+</html>
